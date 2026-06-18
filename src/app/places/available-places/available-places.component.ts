@@ -15,6 +15,7 @@ import { HttpClient } from '@angular/common/http';
 export class AvailablePlacesComponent implements OnInit {
   places = signal<Place[] | undefined>(undefined);
   isFetching = signal(false);
+  error = signal('')
   private httpClient = inject(HttpClient);
   private destroRef = inject(DestroyRef);
 
@@ -26,6 +27,10 @@ export class AvailablePlacesComponent implements OnInit {
         next: (resData) => {
           console.table(resData.places);
           this.places.set(resData.places);
+        },
+        error: () => {
+          console.error(this.error);
+          this.error.set("Something went wrong. please try again later!")
         },
         complete: () => {
           this.isFetching.set(false);
