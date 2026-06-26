@@ -15,7 +15,7 @@ import { HttpClient } from '@angular/common/http';
 export class AvailablePlacesComponent implements OnInit {
   places = signal<Place[] | undefined>(undefined);
   isFetching = signal(false);
-  error = signal('')
+  error = signal('');
   private httpClient = inject(HttpClient);
   private destroRef = inject(DestroyRef);
 
@@ -30,7 +30,7 @@ export class AvailablePlacesComponent implements OnInit {
         },
         error: () => {
           console.error(this.error);
-          this.error.set("Something went wrong. please try again later!")
+          this.error.set('Something went wrong. please try again later!');
         },
         complete: () => {
           this.isFetching.set(false);
@@ -38,5 +38,15 @@ export class AvailablePlacesComponent implements OnInit {
       });
 
     this.destroRef.onDestroy(() => subscription.unsubscribe());
+  }
+
+  onSelectPlace(selectedPlace: Place) {
+    this.httpClient
+      .put('http://localhost:3000/user-places', {
+        placeId: selectedPlace.id,
+      })
+      .subscribe({
+        next: (resData) => console.log(resData),
+      });
   }
 }
