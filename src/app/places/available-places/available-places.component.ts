@@ -22,9 +22,9 @@ export class AvailablePlacesComponent implements OnInit {
   ngOnInit(): void {
     this.isFetching.set(true);
     const subscription = this.placesService.loadAvailablePlaces().subscribe({
-      next: (resData) => {
-        console.table(resData.places);
-        this.places.set(resData.places);
+      next: (places) => {
+        console.table(places);
+        this.places.set(places);
       },
       error: () => {
         console.error(this.error);

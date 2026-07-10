@@ -14,28 +14,23 @@ import { PlacesService } from '../places.service';
   imports: [PlacesContainerComponent, PlacesComponent],
 })
 export class UserPlacesComponent implements OnInit {
-  places = signal<Place[] | undefined>(undefined);
   isFetching = signal(false);
   error = signal('');
   private placesService = inject(PlacesService);
   private destroRef = inject(DestroyRef);
+  places = this.placesService.loadedUserPlaces;
 
   ngOnInit(): void {
     this.isFetching.set(true);
-    const subscription = this.placesService.loadUserPlaces()
-      .subscribe({
-        next: (resData) => {
-          console.table(resData.places);
-          this.places.set(resData.places);
-        },
-        error: () => {
-          console.error(this.error);
-          this.error.set('Something went wrong. please try again later!');
-        },
-        complete: () => {
-          this.isFetching.set(false);
-        },
-      });
+    const subscription = this.placesService.loadUserPlaces().subscribe({
+      error: () => {
+        console.error(this.error);
+        this.error.set('Something went wrong. please try again later!');
+      },
+      complete: () => {
+        this.isFetching.set(false);
+      },
+    });
 
     this.destroRef.onDestroy(() => subscription.unsubscribe());
   }
