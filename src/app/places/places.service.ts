@@ -31,10 +31,18 @@ export class PlacesService {
     );
   }
 
-  addPlaceToUserPlaces(placeId: string) {
+  addPlaceToUserPlaces(place: Place) {
+    this.userPlaces.update(prevPlaces => [...prevPlaces, place])
     return this.httpClient.put('http://localhost:3000/user-places', {
-      placeId,
+      placeId: place.id,
     });
+
+    // ---- Fetch after the API request ----
+    // return this.httpClient
+    //   .put<{ userPlaces: Place[] }>('http://localhost:3000/user-places', {
+    //     placeId,
+    //   })
+    //   .pipe(tap((resData) => this.userPlaces.set(resData.userPlaces)));
   }
 
   removeUserPlace(place: Place) {}
