@@ -60,7 +60,23 @@ export class PlacesService {
     //   .pipe(tap((resData) => this.userPlaces.set(resData.userPlaces)));
   }
 
-  removeUserPlace(place: Place) {}
+  removeUserPlace(place: Place) {
+    const prevPlaces = this.userPlaces();
+
+    if (prevPlaces.some((p) => p.id === place.id)) {
+      this.userPlaces.set(prevPlaces.filter((p) => p.id !== place.id));
+    }
+
+    return this.httpClient
+      .delete(`http://localhost:3000/user-places/${place.id}`)
+      .pipe(
+        catchError((_error) => {
+          this.userPlaces.set(prevPlaces);
+          this.errorService.showError('Faild to delete selected place.');
+          return throwError(() => new Error('Faild to delete selected place.'));
+        }),
+      );
+  }
 
   private fetchPlaces(url: string, errorMessage: string) {
     return this.httpClient.get<{ places: Place[] }>(url).pipe(
